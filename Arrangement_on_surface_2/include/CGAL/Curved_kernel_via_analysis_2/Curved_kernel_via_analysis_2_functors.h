@@ -1376,9 +1376,9 @@ protected:
       if (! cv.is_vertical()) {
         // TODO remove algebraic notation (Mult, Solve_2)
 
-        using Multiplicity_type = typename Curve_kernel_2::Multiplicity_type;
+        using Multiplicity = typename Curve_kernel_2::Multiplicity_type;
 
-        std::vector<std::pair<Coordinate_2, Multiplicity_type>> pts;
+        std::vector<std::pair<Coordinate_2, Multiplicity>> pts;
 
         // the candidates are the points of the curve f = 0 where f_x vanishes. A factor of f that f_x shares (a
         // horizontal line, or a multiple factor) is removed from f_x, as the two curves must not share a component.
@@ -2395,7 +2395,8 @@ public:
 
   CGAL_CKvA_2_GRAB_BASE_FUNCTOR_TYPES
 
-  using Multiplicity = std::size_t;
+  using Curve_kernel_2 = typename Curved_kernel_via_analysis_2::Curve_kernel_2;
+  using Multiplicity = typename Curve_kernel_2::Multiplicity_type;
   using Intersection_point = std::pair<Point_2, Multiplicity>;
   using Intersection_result = std::variant<Intersection_point, Arc_2>;
 
@@ -2753,7 +2754,8 @@ public:
 
   CGAL_CKvA_2_GRAB_BASE_FUNCTOR_TYPES
 
-  using Multiplicity = std::size_t;
+  using Curve_kernel_2 = typename Curved_kernel_via_analysis_2::Curve_kernel_2;
+  using Multiplicity = typename Curve_kernel_2::Multiplicity_type;
   using Intersection_point = std::pair<Point_2, Multiplicity>;
   using Intersection_result = std::variant<Intersection_point, Arc_2>;
 
