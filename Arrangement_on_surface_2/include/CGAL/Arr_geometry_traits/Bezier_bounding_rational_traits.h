@@ -954,12 +954,14 @@ private:
     const Direction_2     dir_l2 = f_construct_direction (v_min2);
     const Direction_2     dir_r2 = f_construct_direction (v_max2);
 
-    //use the directions to test equality of spans
-    if ( f_equal (dir_l1, dir_l2) && f_equal (dir_r1, dir_r2)) //spans are identical
-      return (true);
-
-    if ( f_equal (dir_l1, dir_r1) && f_equal (dir_r2, dir_l2) && f_equal (dir_l1, -dir_l2)) //spans are identical but opposite
-      return (true);
+    // The spans are closed, so they overlap if they share a bounding direction
+    // (or its opposite). In particular, this covers two copies of the same
+    // curve with opposite orientations, whose spans are opposite.
+    for (const Direction_2& d1 : {dir_l1, dir_r1}) {
+      for (const Direction_2& d2 : {dir_l2, dir_r2}) {
+        if (f_equal(d1, d2) || f_equal(d1, f_opposite_direction(d2))) return true;
+      }
+    }
 
     // Check whether any of the vectors of the second span (or their
     // opposite vectors) is between the vectors of the first span.
