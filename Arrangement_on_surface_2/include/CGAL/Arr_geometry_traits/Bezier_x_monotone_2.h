@@ -1340,7 +1340,21 @@ _is_in_range(const Point_2& p, bool& is_certain) const {
   bool can_refine_s = ! _ps.is_exact();
   bool can_refine_t = ! _pt.is_exact();
 
-  while (can_refine_p || can_refine_s || can_refine_t) {
+  // Check whether a parameter is known exactly and equals another one known
+  // exactly. As both refer to the same supporting curve, the respective points
+  // are then equal.
+  auto same_exact_parameter = [](const Bez_point_bound& b1, const Bez_point_bound& b2) {
+    return (CGAL::compare(b1.t_min, b1.t_max) == EQUAL) &&
+      (CGAL::compare(b2.t_min, b2.t_max) == EQUAL) &&
+      (CGAL::compare(b1.t_min, b2.t_min) == EQUAL);
+  };
+
+  while (true) {
+    // The point p coincides with one of the subcurve endpoints.
+    if (same_exact_parameter(p_org->point_bound(), s_org->point_bound()) ||
+        same_exact_parameter(p_org->point_bound(), t_org->point_bound()))
+      return true;
+
     bool p_lt_ps = (CGAL::compare(p_org->point_bound().t_max,
                                   s_org->point_bound().t_min) == SMALLER);
     bool p_gt_ps = (CGAL::compare(p_org->point_bound().t_min,
@@ -1363,10 +1377,13 @@ _is_in_range(const Point_2& p, bool& is_certain) const {
       return (false);
     }
 
-    // Try to refine the points.
-    if (can_refine_p) can_refine_p = p.refine();
-    if (can_refine_s) can_refine_s = _ps.refine();
-    if (can_refine_t) can_refine_t = _pt.refine();
+    // Try to refine the points. Refine an endpoint only if its parameter
+    // range still overlaps the parameter range of p.
+    bool refined = false;
+    if (can_refine_p) refined |= can_refine_p = p.refine();
+    if (can_refine_s && ! p_lt_ps && ! p_gt_ps) refined |= can_refine_s = _ps.refine();
+    if (can_refine_t && ! p_lt_pt && ! p_gt_pt) refined |= can_refine_t = _pt.refine();
+    if (! refined) break;
   }
 
   // If we reached here, we do not have a certain answer.
