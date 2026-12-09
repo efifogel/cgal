@@ -480,53 +480,54 @@ _Bezier_cache<NtTraits>::get_intersections
     // Go over the vector entries, starting from the most distant from *pit1
     // to the closest and eliminate pairs of points (we expect that
     // eliminating the distant points is done easily). We stop when we find
-    // a pait for *pit1 or when we are left with a single point.
-    bool                    found = false;
+    // a pair for *pit1 or when we are left with a single point.
+    // (X_2(t), Y_2(t)) may pass through *pit1 at several real t-values (e.g.,
+    // a segment given as a cubic); prefer a t-value in [0,1].
+    auto in_unit_range = [&one](const Algebraic& v) -> bool {
+      return CGAL::sign(v) != NEGATIVE && CGAL::compare(v, one) != LARGER;
+    };
     const Algebraic&        s = pit1->parameter();
     Algebraic               t;
+    Point_iter              match = pts2.end();
+    bool                    match_in_range = false;
 
-    for (k = n_pts2 - 1; !found && k > 0; k--)
+    for (k = n_pts2 - 1; ! match_in_range && k > 0; k--)
     {
       pit2 = dist_vec[k].second;
 
       if (pit1->equals (*pit2))
       {
-        // Obtain the parameter value, and try to simplify the representation
-        // of the intersection point.
-        t = pit2->parameter();
-
-        if (x2_simpler)
-          pit1->x = pit2->x;
-        if (y2_simpler)
-          pit1->y = pit2->y;
-
-        // Remove this point from pts2, as we found a match for it.
-        pts2.erase (pit2);
-        found = true;
+        match = pit2;
+        match_in_range = in_unit_range(pit2->parameter());
       }
     }
 
-    if (! found)
+    if (match == pts2.end())
     {
       // We are left with a single point - pair it with *pit1.
-      pit2 = dist_vec[0].second;
-
-      // Obtain the parameter value, and try to simplify the representation
-      // of the intersection point.
-      t = pit2->parameter();
-
-      if (x2_simpler)
-        pit1->x = pit2->x;
-      if (y2_simpler)
-        pit1->y = pit2->y;
-
-      // Remove this point from pts2, as we found a match for it.
-      pts2.erase (pit2);
+      match = dist_vec[0].second;
+    }
+    else if (! match_in_range &&
+             in_unit_range(dist_vec[0].second->parameter()) &&
+             pit1->equals (*(dist_vec[0].second)))
+    {
+      match = dist_vec[0].second;
     }
 
+    // Obtain the parameter value, and try to simplify the representation
+    // of the intersection point.
+    t = match->parameter();
+
+    if (x2_simpler)
+      pit1->x = match->x;
+    if (y2_simpler)
+      pit1->y = match->y;
+
+    // Remove this point from pts2, as we found a match for it.
+    pts2.erase (match);
+
     // Check that  s- and t-values both lie in the legal range of [0,1].
-    if(CGAL::sign (s) != NEGATIVE && CGAL::compare (s, one) != LARGER &&
-      CGAL::sign (t) != NEGATIVE && CGAL::compare (t, one) != LARGER)
+    if (in_unit_range(s) && in_unit_range(t))
     {
       info.first.push_back(Intersection_point(s, t,pit1->x, pit1->y));
     }

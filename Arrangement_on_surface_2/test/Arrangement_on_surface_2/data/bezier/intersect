@@ -9,6 +9,9 @@ intersect 6 7 1 0 3 0
 intersect 7 6 1 0 3 0
 #Intersection is not a control point: multiplicity is known
 intersect 2 8 1 0 4 1
+# Vertical segment given as a cubic with unevenly spaced control points:
+intersect 5 9 1 0 5 1
+intersect 9 5 1 0 5 1
 # Intersection is an x-monotone curve:
 #intersect 2 3 1 1 4
 #intersect 3 2 1 1 4
