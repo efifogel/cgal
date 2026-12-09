@@ -24,6 +24,7 @@
 #include <CGAL/Arr_geometry_traits/Bezier_point_2.h>
 #include <CGAL/Arr_geometry_traits/Bezier_cache.h>
 #include <CGAL/Arr_enums.h>
+#include <algorithm>
 #include <ostream>
 
 namespace CGAL {
@@ -617,7 +618,7 @@ point_position(const Point_2& p, Bezier_cache& cache) const {
   if (is_vertical()) {
     if (! p.is_exact()) p.make_exact(cache);
     if (! _ps.is_exact()) _ps.make_exact(cache);
-    if (! _pt.is_exact()) _ps.make_exact(cache);
+    if (! _pt.is_exact()) _pt.make_exact(cache);
 
     if (p.is_rational() && _ps.is_rational() && _pt.is_rational()) {
       const Rat_point_2&  rat_p = (Rat_point_2) p;
@@ -825,16 +826,22 @@ point_position(const Point_2& p, Bezier_cache& cache) const {
     Polynomial poly_px = CGAL::sign(numer_px) == ZERO ? Polynomial() : nt_traits.construct_polynomial(&poly_px_scale,0);
     Polynomial poly_x = nt_traits.scale(_curve.x_polynomial(),denom_px) - poly_px;
 
+    // The approximate parameter range of the subcurve may miss the root or
+    // include a root of a neighboring subcurve, so compute all roots of the
+    // supporting curve and select the one in the exact parameter range.
     std::vector <Algebraic> roots;
-    std::pair<double,double> prange = parameter_range();
-    nt_traits.compute_polynomial_roots(poly_x,prange.first,prange.second, std::back_inserter(roots));
+    nt_traits.compute_polynomial_roots(poly_x, 0, 1, std::back_inserter(roots));
+    auto rit = std::find_if(roots.begin(), roots.end(),
+                            [&](const Algebraic& t)
+                            { return _is_in_range(t, cache); });
 
     //p is in the range and the curve is x-monotone
-    CGAL_assertion(roots.size() == 1);
+    CGAL_assertion(rit != roots.end());
 
     return CGAL::compare(
-      ((Rat_point_2) p).y(),
-      nt_traits.evaluate_at(_curve.y_polynomial(), *roots.begin())
+      nt_traits.convert(((Rat_point_2) p).y()),
+      nt_traits.evaluate_at(_curve.y_polynomial(), *rit) /
+      nt_traits.convert(_curve.y_norm())
     );
   }
 
