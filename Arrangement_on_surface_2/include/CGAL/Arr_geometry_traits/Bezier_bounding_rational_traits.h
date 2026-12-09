@@ -486,10 +486,20 @@ public:
                                   cp2b, t_mid2, t_max2,
                                   false, dummy,     // Don't check span.
                                   ipts);
+    if (ipts.size() == 1)
+    {
+      ref_pt = ipts.front();
+      return (true);
+    }
 
-    CGAL_assertion (ipts.size() == 1);
-    ref_pt = ipts.front();
-    return (true);
+    // The bisection failed to isolate the point in a single pair of
+    // sub-curves (e.g., the curves meet at a small angle and the search
+    // exceeded its budget of active nodes). Indicate that the point cannot
+    // be refined, so that it is computed exactly.
+    ref_pt = in_pt;
+    ref_pt.bound1.can_refine = false;
+    ref_pt.bound2.can_refine = false;
+    return (false);
   }
   //@}
 
