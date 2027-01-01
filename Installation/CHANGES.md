@@ -25,6 +25,12 @@ Release date: June 2027
   arrangements of algebraic curves or of rational functions constructed in different threads) used the precisions of each
   other, which could produce wrong results or failed assertions.
 
+### [2D Arrangements](https://doc.cgal.org/6.4/Manual/packages.html#PkgArrangementOnSurface2)
+
+- Added the geometry traits class `CGAL::Arr_iso_segment_traits_2<Kernel>` that handles axis-parallel (horizontal and
+  vertical) segments. It is faster than `CGAL::Arr_segment_traits_2`, and it is exact also when used with a kernel that
+  does not support exact constructions.
+
 ### [2D Snap Rounding](https://doc.cgal.org/6.4/Manual/packages.html#PkgSnapRounding2) (major changes)
 
 - Hot-pixel snap rounding now locates the hot pixels a segment intersects with a single kd-tree and a query

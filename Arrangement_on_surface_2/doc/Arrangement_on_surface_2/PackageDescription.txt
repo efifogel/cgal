@@ -226,6 +226,7 @@ implemented as peripheral classes or as free (global) functions.
 - `CGAL::Arr_extended_dcel_text_formatter<Arrangement>`
 - `CGAL::Arr_face_extended_text_formatter<Arrangement>`
 - `CGAL::Arr_geodesic_arc_on_sphere_traits_2<Kernel,x,y>`
+- `CGAL::Arr_iso_segment_traits_2<Kernel>`
 - `CGAL::Arr_landmarks_point_location<Arrangement,Generator>`
 - `CGAL::Arr_line_arc_traits_2<CircularKernel>`
 - `CGAL::Arr_linear_traits_2<Kernel>`

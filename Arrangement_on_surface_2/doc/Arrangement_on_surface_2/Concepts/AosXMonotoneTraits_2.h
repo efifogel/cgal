@@ -31,6 +31,7 @@
  * \cgalHasModels{CGAL::Arr_non_caching_segment_traits_2<Kernel>}
  * \cgalHasModels{CGAL::Arr_polyline_traits_2<SegmentTraits>}
  * \cgalHasModels{CGAL::Arr_rational_function_traits_2<AlgebraicKernel_d_1>}
+ * \cgalHasModels{CGAL::Arr_iso_segment_traits_2<Kernel>}
  * \cgalHasModels{CGAL::Arr_segment_traits_2<Kernel>}
  * \cgalHasModelsEnd
  *

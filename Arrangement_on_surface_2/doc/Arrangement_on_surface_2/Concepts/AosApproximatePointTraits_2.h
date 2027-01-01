@@ -12,6 +12,7 @@
  * \cgalHasModels{CGAL::Arr_geodesic_arc_on_sphere_traits_2}
  * \cgalHasModels{CGAL::Arr_linear_traits_2<Kernel>}
  * \cgalHasModels{CGAL::Arr_non_caching_segment_traits_2<Kernel>}
+ * \cgalHasModels{CGAL::Arr_iso_segment_traits_2<Kernel>}
  * \cgalHasModels{CGAL::Arr_segment_traits_2<Kernel>}
  * \cgalHasModels{CGAL::Arr_polycurve_traits_2<GeometryTraits_2>}
  * \cgalHasModels{CGAL::Arr_polyline_traits_2<SegmentTraits_2>}

@@ -29,6 +29,7 @@
  * \cgalRefines{AosXMonotoneTraits_2}
  *
  * \cgalHasModelsBegin
+ * \cgalHasModels{CGAL::Arr_iso_segment_traits_2<Kernel>}
  * \cgalHasModels{CGAL::Arr_segment_traits_2<Kernel>}
  * \cgalHasModels{CGAL::Arr_non_caching_segment_traits_2<Kernel>}
  * \cgalHasModels{CGAL::Arr_linear_traits_2<Kernel>}

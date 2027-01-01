@@ -13,6 +13,7 @@
  * \cgalHasModels{CGAL::Arr_conic_traits_2<RatKernel,AlgKernel,NtTraits>}
  * \cgalHasModels{CGAL::Arr_geodesic_arc_on_sphere_traits_2}
  * \cgalHasModels{CGAL::Arr_polyline_traits_2<SegmentTraits_2>}
+ * \cgalHasModels{CGAL::Arr_iso_segment_traits_2<Kernel>}
  * \cgalHasModels{CGAL::Arr_segment_traits_2<Kernel>}
  * \cgalHasModelsEnd
  *
