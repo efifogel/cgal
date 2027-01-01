@@ -357,7 +357,6 @@ public:
                     X_monotone_curve_2& xcv1, X_monotone_curve_2& xcv2) const {
       const Subcurve_traits_2* geom_traits = m_poly_traits.subcurve_traits_2();
       auto max_vertex = geom_traits->construct_max_vertex_2_object();
-      auto cmp_xy = geom_traits->compare_xy_2_object();
       auto cmp_seg_endpts = geom_traits->compare_endpoints_xy_2_object();
       auto split = geom_traits->split_2_object();
       auto opposite = geom_traits->construct_opposite_2_object();
@@ -375,6 +374,17 @@ public:
       // Obtains the index of the subcurve whose rank, in left-to-right
       // order, is k.
       auto index = [&](std::size_t k) { return (dir == SMALLER) ? k : n - 1 - k; };
+
+      // Compare p with a common endpoint of two subcurves. Compare_xy_2 is not
+      // applicable to points that lie on the identification curve.
+      [[maybe_unused]] const bool is_on_id = m_poly_traits.is_on_identification(xcv);
+      auto base_cmp_xy = geom_traits->compare_xy_2_object();
+      auto cmp_xy = [&](const Point_2& p1, const Point_2& p2) -> Comparison_result {
+        if constexpr (Polycurve_traits_2::has_identified_x_sides) {
+          if (is_on_id) return m_poly_traits.compare_y_on_identification(p1, p2);
+        }
+        return base_cmp_xy(p1, p2);
+      };
 
       // Locate the subcurve that contains p by scanning the subcurves from
       // left to right; obtain its rank k and the xy-order of p and its right
@@ -457,6 +467,13 @@ public:
      */
     template <typename OutputIterator>
     OutputIterator operator()(const X_monotone_curve_2& cv1, const X_monotone_curve_2& cv2, OutputIterator oi) const {
+      // The comparisons below are not applicable to curves that lie on the
+      // identification curve.
+      if constexpr (Polycurve_traits_2::has_identified_x_sides) {
+        if (m_poly_traits.is_on_identification(cv1) || m_poly_traits.is_on_identification(cv2))
+          return m_poly_traits.intersect_on_identification(cv1, cv2, oi);
+      }
+
       using Intersection_point = std::pair<Point_2, Multiplicity>;
       using Intersection_base_result = std::variant<Intersection_point, X_monotone_subcurve_2>;
 
